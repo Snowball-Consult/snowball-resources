@@ -10,6 +10,8 @@ Questions or want to chat? Reach out at andreas@snowball-consult.com
 
 Plug-and-play skills for Claude Code. Copy to `~/.claude/skills/` and use immediately.
 
+- **[Ambition Mode: Altitude, Range, Depth](skills/ambition/)** - `/ambition` runs one task through three questions in a fixed order: which work should be done (the goal behind the goal), who would do it (the fields to bring in), and how it is done (expert methods on raw material, checked by an outside judge), with a checkpoint before the long part. Inspired by Felix Rieseberg's essay "How to be more ambitious". One self-contained `SKILL.md` that also explains itself (`/ambition explain`) and guides you through building your own version (`/ambition build-my-own`).
+
 - **[ASCII Block Art](skills/ascii/)** - Render any word or phrase as large, bold ASCII block art, auto-fitted to terminal width. Supports A-Z, 0-9, punctuation, emoji, word-wrapping. Install and use with `/ascii hello world`.
 
 - **[Plan Mode Questions](skills/plan-mode-questions/)** - `/plan-mode-questions` puts every open decision in the conversation into Claude Code's multiple-choice dialog, recommended option first, without entering plan mode. Standalone copy with its own "point your agent at it" prompt, install steps and build prompt.
