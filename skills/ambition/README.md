@@ -124,4 +124,12 @@ It reads the conversation and whatever files or sources the task needs. It write
 - [10 minute video](https://www.youtube.com/watch?v=cTa8b4byK-U): I walk through the framework on a board.
 - [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:activity:7529912760374190080/): altitude, range and depth as which work, who does it, and how.
 
+## What changed
+
+Newest first. Every change line by line: [commit history](https://github.com/Snowball-Consult/snowball-resources/commits/main/skills/ambition).
+
+**2026-12-10**
+
+- First public version.
+
 Questions or want to chat? Reach out at andreas@snowball-consult.com
