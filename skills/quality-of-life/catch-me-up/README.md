@@ -46,3 +46,20 @@ A version without the scripts, working only from what is in context, is one shor
 - What do you want first: the original goal, or the next step?
 - Should it check the current state of files, or only tell the story?
 - Which model should write it? Change `model:` in `SKILL.md`; `inherit` uses your session's model.
+
+## What changed
+
+Newest first. Every change line by line: [commit history](https://github.com/Snowball-Consult/snowball-resources/commits/main/skills/quality-of-life/catch-me-up).
+
+**2026-12-10**
+
+- The recap runs on Sonnet in a separate helper, whatever model your session uses. Faster, and your session's model is never called.
+- A second recap in the same session includes the work done since the first one.
+- Sessions that were never compacted say `Compacted: No` again. Newer Claude Code versions had turned that into `Unknown`.
+- The skill's two scripts run without an approval prompt.
+- Every recap has to pass the length check. `full` runs at least one check when the session changed files or made commits.
+- A session with nothing saved yet gets a clear message in place of an empty recap.
+
+**2026-11-24**
+
+- First public version.
