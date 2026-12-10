@@ -171,6 +171,23 @@ class HelperTests(unittest.TestCase):
         self.assertIn("deduped by phone", humans[-1])  # correction after recap kept as work
         self.assertEqual(d["prior_recaps"], 1)
 
+    def test_work_after_a_forked_recap_is_kept(self):
+        for fixture in ("forked_prior_recap", "forked_prior_recap_plain"):
+            with self.subTest(fixture):
+                build(self.env, fixture)
+                d = self.env.run()
+                self.assertFalse(d["cutoff"]["found"])
+                self.assertEqual(d["prior_recaps"], 1)
+                self.assertEqual(len([t for t in d["turns"] if t.get("recap_exchange")]), 1)
+                humans = [t["human"] for t in d["turns"] if t["kind"] == "human"]
+                self.assertIn("deduped by phone", humans[-1])
+
+    def test_session_without_conversation_is_an_error_not_a_full_history(self):
+        build(self.env, "just_forked")
+        d = self.env.run()
+        self.assertEqual(d["status"], "error")
+        self.assertNotEqual(d["history"], "Full")
+
     def test_cutoff_absent_uses_end_of_file(self):
         build(self.env, "simple")
         d = self.env.run()
@@ -191,6 +208,16 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(d["parse"]["malformed_lines"], 1)
         self.assertEqual(d["compacted"], "Unknown")
         self.assertEqual(d["history"], "Partial")
+
+    def test_new_bookkeeping_records_do_not_hide_an_uncompacted_session(self):
+        build(self.env, "new_bookkeeping_records")
+        self.assertEqual(self.env.run()["compacted"], "No")
+
+    def test_unrecognised_records_that_could_matter_stay_unknown(self):
+        for fixture in ("new_linked_record", "new_compaction_record"):
+            with self.subTest(fixture):
+                build(self.env, fixture)
+                self.assertEqual(self.env.run()["compacted"], "Unknown")
 
     def test_unknown_schema_version_is_unknown(self):
         build(self.env, "unknown_schema")

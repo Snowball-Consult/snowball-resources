@@ -9,7 +9,7 @@ compaction and coverage metadata.
 
 Standard library only. Never writes anything.
 
-Transcript shapes were validated against Claude Code 2.1.268-2.1.272:
+Transcript shapes were validated against Claude Code 2.1.268-2.1.341:
   - chain records: type user|assistant|system|attachment with uuid/parentUuid
   - compaction:    system/compact_boundary (compactMetadata.trigger, parentUuid
                    null, logicalParentUuid -> pre-compaction tail) followed by a
@@ -17,6 +17,8 @@ Transcript shapes were validated against Claude Code 2.1.268-2.1.272:
   - subagents:     isSidechain true (same file) or <session>/subagents/*.jsonl
   - slash command: user record whose content is "<command-name>/x</command-name>..."
                    followed by an isMeta user record holding the expansion
+  - forked skill (2.1.341): the invocation and a system/local_command record with
+                   the output are written together after the helper finishes
 """
 import argparse
 import glob
@@ -30,9 +32,11 @@ CHAIN_TYPES = {"user", "assistant", "system", "attachment"}
 META_TYPES = {"last-prompt", "mode", "permission-mode", "atis-latch", "bridge-session",
               "ai-title", "custom-title", "agent-name", "file-history-snapshot",
               "file-history-delta", "queue-operation", "cost-state", "summary"}
+COMPACTION_KEYS = ("compactMetadata", "isCompactSummary")
 SESSION_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,80}$")
 COMMAND_RE = re.compile(r"<command-name>/([^<\s]+)</command-name>")
 COMMAND_ARGS_RE = re.compile(r"<command-args>(.*?)</command-args>", re.S)
+PLAIN_RECAP_RE = re.compile(r"^/(catch-me-up)(?:[ \t]+([^\n]*))?$")
 USAGE = "Usage: /catch-me-up [brief|full]"
 
 
@@ -123,6 +127,12 @@ def slim(rec):
             s["command"] = m.group(1)
             a = COMMAND_ARGS_RE.search(s["text"])
             s["command_args"] = (a.group(1).strip() if a else "")
+        elif not s["meta"]:
+            # a forked skill's invocation is recorded as the typed text (2.1.341)
+            m = PLAIN_RECAP_RE.match(s["text"].strip())
+            if m:
+                s["command"] = m.group(1)
+                s["command_args"] = (m.group(2) or "").strip()
     elif typ == "assistant":
         s["text"] = _text_of(content)
         if isinstance(content, list):
@@ -141,7 +151,7 @@ def parse_file(path, max_bytes):
     records, meta = [], {}
     info = {"lines": 0, "malformed_lines": 0, "malformed_line_numbers": [],
             "trailing_partial": False, "byte_cap_hit": False, "bytes": 0,
-            "versions": {}, "unknown_types": {}, "meta_records": 0, "attachments": 0}
+            "versions": {}, "unknown_types": {}, "side_types": {}, "meta_records": 0, "attachments": 0}
     size = os.path.getsize(path)
     info["file_bytes"] = size
     read = 0
@@ -189,8 +199,16 @@ def parse_file(path, max_bytes):
                 elif typ == "ai-title" and "title" not in meta:
                     meta["ai_title"] = rec.get("aiTitle")
             else:
+                # New Claude Code versions keep adding bookkeeping records. Only a
+                # record that could be a conversation link or a compaction marker
+                # leaves the compaction verdict open.
                 key = str(typ)
-                info["unknown_types"][key] = info["unknown_types"].get(key, 0) + 1
+                side = (isinstance(typ, str) and typ not in CHAIN_TYPES
+                        and "compact" not in typ.lower()
+                        and "uuid" not in rec and "parentUuid" not in rec
+                        and not any(k in rec for k in COMPACTION_KEYS))
+                bucket = info["side_types" if side else "unknown_types"]
+                bucket[key] = bucket.get(key, 0) + 1
     info["bytes"] = read
     return records, meta, info
 
@@ -247,10 +265,14 @@ def is_human(r):
 
 def build_turns(path, skill_name):
     """Group the path into turns and apply the recap cutoff."""
-    # cutoff: the last invocation of this skill on the path
+    # cutoff: the last invocation of this skill on the path, unless real turns
+    # follow it. A forked skill's invocation is written only after the recap
+    # finishes, so the last one on disk can be an earlier recap; cutting there
+    # would drop all work done since.
     cut_idx, cut_args = None, None
     invocations = [i for i, r in enumerate(path) if r["command"] == skill_name]
-    if invocations:
+    if invocations and not any(is_human(r) or r["command"] is not None
+                               for r in path[invocations[-1] + 1:]):
         cut_idx = invocations[-1]
         cut_args = path[cut_idx]["command_args"]
     history = path[:cut_idx] if cut_idx is not None else path
@@ -538,6 +560,11 @@ def digest(session_id, config_dir, cwd, skill_name, budget_chars, max_bytes):
     turns, cutoff, prior = build_turns(path_recs, skill_name)
     d["cutoff"] = cutoff
     d["prior_recaps"] = prior
+    if not turns:
+        # `--fork-session` copies the history to the new file only after the first turn
+        d.update(status="error", error="no conversation saved yet (new session, or just forked from another one)",
+                 compacted_reason="no conversation records", history_reason="no conversation records")
+        return d
     text, budget = render(turns, budget_chars)
     d["budget"] = budget
     d["compacted"], d["compaction_events"], d["compacted_reason"] = compaction_verdict(turns, info, flags, True)
@@ -574,7 +601,7 @@ def main(argv=None):
         print(f"status: {d['status']} - {d.get('error')}")
         print(f"compacted: {d['compacted']} - {d['compacted_reason']}")
         print(f"history: {d['history']} - {d['history_reason']}")
-        print("Fallback: recap from the conversation visible in context and say that the transcript was unavailable.")
+        print("No recap is possible from this digest; report that the transcript was unavailable.")
         return 0
     print("\n".join(header_lines(d)))
     print()

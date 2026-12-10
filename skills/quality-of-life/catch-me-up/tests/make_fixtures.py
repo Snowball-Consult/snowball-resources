@@ -232,6 +232,35 @@ def with_prior_recap(sid):
     return b
 
 
+def forked_prior_recap(sid, plain=False):
+    """An earlier forked recap, then real work; the current invocation is not on
+    disk yet because a forked skill is recorded only when it finishes."""
+    b = simple(sid)
+    if plain:
+        b.human("/catch-me-up brief")
+    else:
+        b.command("catch-me-up", "brief")
+    r = b._base("system")
+    r.update({"subtype": "local_command",
+              "content": "<local-command-stdout>(recap output)</local-command-stdout>"})
+    b.add(r)
+    b.human("Correction: the March file must be deduped by phone, not by email.")
+    b.assistant(text="Noted: March dedupe keys on phone.")
+    return b
+
+
+def forked_prior_recap_plain(sid):
+    return forked_prior_recap(sid, plain=True)
+
+
+def just_forked(sid):
+    """`--resume X --fork-session` before its first turn: metadata records only."""
+    b = Builder(sid)
+    b.meta("custom-title", customTitle="copied title")
+    b.meta("mode", mode="normal")
+    return b
+
+
 def abandoned_branch(sid):
     """A /rewind left dead records: they share the file but not the active path."""
     b = simple(sid)
@@ -258,6 +287,28 @@ def unknown_schema(sid):
     return b
 
 
+def new_bookkeeping_records(sid):
+    """Record types added by later Claude Code versions, outside the conversation."""
+    b = simple(sid)
+    b.meta("session-owner", accountUuid="x")
+    b.meta("some-future-ledger", records=[])
+    return b
+
+
+def new_linked_record(sid):
+    """An unrecognised type that claims a place in the conversation chain."""
+    b = simple(sid)
+    b.meta("some-future-turn", uuid=_uid(), parentUuid=None)
+    return b
+
+
+def new_compaction_record(sid):
+    """An unrecognised type that may mark a compaction."""
+    b = simple(sid)
+    b.meta("micro-compaction")
+    return b
+
+
 def long_session(sid, turns=120):
     """Many turns with bulky tool output, to exercise the output budget."""
     b = Builder(sid)
@@ -281,7 +332,13 @@ FIXTURES = {
     "mentions_compaction": mentions_compaction,
     "pivot": pivot,
     "with_prior_recap": with_prior_recap,
+    "forked_prior_recap": forked_prior_recap,
+    "forked_prior_recap_plain": forked_prior_recap_plain,
+    "just_forked": just_forked,
     "abandoned_branch": abandoned_branch,
     "unknown_schema": unknown_schema,
+    "new_bookkeeping_records": new_bookkeeping_records,
+    "new_linked_record": new_linked_record,
+    "new_compaction_record": new_compaction_record,
     "long_session": long_session,
 }
