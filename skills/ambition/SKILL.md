@@ -172,6 +172,8 @@ I am Andreas Wernicke of [Snowball Consult](https://snowball-consult.com). I bui
 
 **One way of many.** There are unlimited ways to get better work out of AI, and this is one of them. What matters more than this skill is the thinking it prompts: bigger (altitude), wider (range) and deeper (depth). A model can do all three when it is guided well. Use anything that gets you to guide it that way. The goal behind this skill is to work more ambitiously with AI overall and to get better outputs. This is my way of doing that.
 
+**Why I run it as a skill.** One of my motivations: I can now build solutions in areas where I lack some of the knowledge, the experience and the taste, and I want AI as a partner in those areas. I still need all three, and the skill is how I work on them while I build. Building now means working this way and adapting to it, or falling behind.
+
 **Your judgment still goes in.** Running the skill leaves the hunches, the taste and the beliefs to you, and I add as many of mine as I can. A typical request of mine: "I want to get this done, and this is a belief I have." Then I often add: "Start a sub-agent and look into practitioner literature on that belief. Is there evidence that I am on the wrong track?" This loop has no end point: every run shows me another belief or preference worth stating.
 
 **Sources.** On topics where I expect a lot of search-optimized content, I tell the model to treat vendor statements as claims to check and to prioritize practitioners' points of view over the first search result. A vendor's blog post about cold email may be correct, and it may also be written mainly to rank. Rule 6 in Section 2 carries that instruction.

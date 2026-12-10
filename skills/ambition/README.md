@@ -116,6 +116,7 @@ It reads the conversation and whatever files or sources the task needs. It write
 ## What this is and what I do not know
 
 - It is one of unlimited ways to get better work out of AI. What matters more than this skill is the thinking it prompts: bigger, wider and deeper. A model can do all three when it is guided well. Use anything that gets you to guide it that way.
+- One of my motivations for running it as a skill: I can now build solutions in areas where I lack some of the knowledge, the experience and the taste, and I want AI as a partner in those areas. I still need all three, and the skill is how I work on them while I build. Building now means working this way and adapting to it, or falling behind.
 - Your hunches, taste and beliefs still have to go in. I state mine in the request, and I often ask for a sub-agent to check a belief against practitioner literature: is there evidence that I am on the wrong track?
 - I am very uncertain how this approach will change as models become more capable. I have not run evaluations that compare it with other approaches over hundreds of tasks. It leads to really good results for me, and that is why I share it.
 
@@ -130,6 +131,7 @@ Newest first. Every change line by line: [commit history](https://github.com/Sno
 
 **2026-12-10**
 
+- Added one of my motivations for running the framework as a skill: AI as a partner in areas where I build without all the knowledge, experience and taste.
 - First public version.
 
 Questions or want to chat? Reach out at andreas@snowball-consult.com
